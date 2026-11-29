@@ -6,58 +6,66 @@ class Main {
     static int N;
     static int M;
     static int[][] graph;
-    static int[][] resultGraph;
-    static int[] dr = {-1, 1, 0, 0};
-    static int[] dc = {0, 0, -1, 1};
+    static int[] row = {-1, 1, 0, 0};
+    static int[] col = {0, 0, -1, 1};
+    static boolean[][] visited;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
         N = Integer.parseInt(st.nextToken());
         M = Integer.parseInt(st.nextToken());
-
         graph = new int[N][M];
-        resultGraph = new int[N][M];
+        visited = new boolean[N][M];
 
         for (int i=0; i<N; i++) {
-            String input = br.readLine();
+            st = new StringTokenizer(br.readLine());
+            String s = st.nextToken();
             for (int j=0; j<M; j++) {
-                graph[i][j] = input.charAt(j) - '0';
+                graph[i][j] = s.charAt(j) - '0';
             }
         }
-
-        for (int i=0; i<N; i++) {
-            for (int j=0; j<M; j++) {
-                resultGraph[i][j] = -1;
-            }
-        }
-
-        bfs(0, 0);
-        System.out.println(resultGraph[N-1][M-1] + 1);
+        visited[0][0] = true;
+        System.out.println(bfs(new int[]{0, 0, 1}));
     }
 
-    public static void bfs(int startDr, int startDc) {
+    public static int bfs(int[] startPoint) {
         Queue<int[]> q = new ArrayDeque<>();
-        q.offer(new int[]{startDr, startDc});
-        resultGraph[startDr][startDc] = 0;
+        q.offer(startPoint);
 
-        while (!q.isEmpty()) {
+        while(!q.isEmpty()) {
             int[] current = q.poll();
+
+            int currentR = current[0];
+            int currentC = current[1];
+            int cnt = current[2];
+
             for (int i=0; i<4; i++) {
-                int ndr = current[0] + dr[i];
-                int ndc = current[1] + dc[i];
+                int nrow = row[i] + currentR;
+                int ncol = col[i] + currentC;
 
-                if (ndr<0 || ndr >= N || ndc < 0 || ndc >= M) {
+                if (nrow < 0 || nrow >= N) {
                     continue;
                 }
-
-                if (graph[ndr][ndc] == 0 || resultGraph[ndr][ndc] != -1) {
+                if (ncol < 0 || ncol >= M) {
                     continue;
                 }
-                resultGraph[ndr][ndc] = resultGraph[current[0]][current[1]] + 1;
+                if (graph[nrow][ncol] == 0) {
+                    continue;
+                }
+                if (visited[nrow][ncol]) {
+                    continue;
+                }
+                visited[nrow][ncol] = true;
 
-                q.offer(new int[]{ndr, ndc});
+                // 종료 조건
+                if (nrow == N-1 && ncol == M-1) {
+                    return cnt + 1;
+                }
+                q.offer(new int[]{nrow, ncol, cnt+1});
+
             }
         }
+        return -1;
     }
 }

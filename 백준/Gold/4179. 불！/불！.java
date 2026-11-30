@@ -2,17 +2,18 @@ import java.io.*;
 import java.util.*;
 
 class Main {
-
     static int N;
     static int M;
-    static int[] dc = {0, 0, -1, 1};
-    static int[] dr = {-1, 1, 0, 0};
-
     static char[][] graph;
+    static int[] row = {-1, 1, 0, 0};
+    static int[] col = {0, 0, -1, 1};
     static boolean[][] visited;
-    static int[][] fire;
 
+    static int result = 0;
     public static void main(String[] args) throws IOException {
+        // 코드 작성
+
+        // 탈출 조건: 행 / 열이 끝점에 도달했을 때
 
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
@@ -21,117 +22,102 @@ class Main {
 
         graph = new char[N][M];
         visited = new boolean[N][M];
-        fire = new int[N][M];
-
-        for (int i=0; i<N; i++) {
-            for (int j=0; j<M; j++) {
-                fire[i][j] = -1;
-            }
-        }
-
-        for (int i=0; i<N; i++) {
-            String s = br.readLine();
-
-            for (int j=0; j<M; j++) {
-                graph[i][j] = s.charAt(j);
-            }
-        }
 
         List<int[]> fires = new ArrayList<>();
+        int[] start = null;
+
         for (int i=0; i<N; i++) {
+            st = new StringTokenizer(br.readLine());
+            String s = st.nextToken();
             for (int j=0; j<M; j++) {
+                graph[i][j] = s.charAt(j);
                 if (graph[i][j] == 'F') {
-                    fires.add(new int[]{i,j});
+                    fires.add(new int[]{i, j, 1, 0});
                 }
-            }
-        }
-
-        List<int[]> start = new ArrayList<>();
-
-        for (int i=0; i<N; i++) {
-            for (int j=0; j<M; j++) {
                 if (graph[i][j] == 'J') {
-                    start.add(new int[]{i,j});
+                    start = new int[]{i, j, 1, 1};
                 }
             }
         }
 
-        fireBfs(fires);
-
-        visited = new boolean[N][M];
-
-        int result = escapeBfs(start.get(0));
-
-        if (result == -1) {
+        bfs(fires, start);
+        if (result == 0) {
             System.out.println("IMPOSSIBLE");
-        } else {
-            System.out.println(result);
-        }
+            return;
+        }  
+        System.out.println(result);
     }
 
-    public static void fireBfs(List<int[]> fires) {
+    public static void bfs(List<int[]> fires, int[] start) {
+        // 불이면 current[3] = 0, J면 current[3] = 1; 
         Queue<int[]> q = new ArrayDeque<>();
-
-        for (int[] f : fires) {
-            q.offer(new int[]{f[0], f[1], 1});
-            visited[f[0]][f[1]] = true;
-            fire[f[0]][f[1]] = 1;
-        }
-
-        while(!q.isEmpty()) {
-            int[] current = q.poll();
-            
-            for (int i=0; i<4; i++) {
-                int ndc = current[0] + dc[i];
-                int ndr = current[1] + dr[i];
-                
-                if (ndc < 0 || ndc >= N || ndr < 0 || ndr >= M) {
-                    continue;
-                }
-
-                if (graph[ndc][ndr] == '#' || visited[ndc][ndr]) {
-                    continue;
-                }
-                visited[ndc][ndr] = true;
-                fire[ndc][ndr] = current[2] + 1;
-                q.offer(new int[]{ndc, ndr, current[2] + 1});             
-            }
-        }
-    }
-
-    public static int escapeBfs(int[] start) {
-        Queue<int[]> q = new ArrayDeque<>();
-        q.offer(new int[]{start[0], start[1], 1});
+        q.offer(start);
         visited[start[0]][start[1]] = true;
 
+        for (int[] f : fires) {
+            q.offer(f);
+        }
+
+
         while(!q.isEmpty()) {
             int[] current = q.poll();
-            int currentTime = current[2];
-
-            if (current[0] == 0 || current[0] == N-1 || current[1] == 0 || current[1] == M-1) {
-                return currentTime;
+            if (current[3] == 1) {
+                if (graph[current[0]][current[1]] == 'F') {
+                    continue;
+                }
+                if (current[0] == 0 || current[0] == N-1 || current[1] == 0 || current[1] == M-1) {
+                    result = current[2];
+                    return;
+                }  
             }
-            
+
             for (int i=0; i<4; i++) {
-                int ndc = current[0] + dc[i];
-                int ndr = current[1] + dr[i];
+                int nrow = row[i] + current[0];
+                int ncol = col[i] + current[1];
 
-                if (ndc < 0 || ndc >=N || ndr < 0 || ndr >= M) {
+                if (nrow < 0 || nrow >= N || ncol < 0 || ncol >= M) {
                     continue;
                 }
 
-                if (graph[ndc][ndr] == '#' || visited[ndc][ndr]) {
+                if (graph[nrow][ncol] == '#') {
                     continue;
                 }
 
-                if (fire[ndc][ndr] != -1 && fire[ndc][ndr] <= currentTime + 1) {
+                if (current[3] == 0 && graph[nrow][ncol] == 'F') {
                     continue;
                 }
 
-                visited[ndc][ndr] = true;
-                q.offer(new int[]{ndc, ndr, currentTime + 1});  
+                if (current[3] == 0) {
+                    graph[nrow][ncol] = 'F';
+                }
+
+                if (current[3] == 1 && graph[nrow][ncol] != '.') {
+                    continue;
+                }
+
+                if (current[3] == 1 && visited[nrow][ncol]) {
+                    continue;
+                }
+
+                if (current[3] == 1) {
+                    visited[nrow][ncol] = true;
+                    graph[nrow][ncol] = 'J';
+                    graph[current[0]][current[1]] = '.';
+                }
+                
+                //print();
+                q.offer(new int[]{nrow, ncol, current[2] + 1, current[3]});
             }
         }
-        return -1;
+    }
+
+    public static void print() {
+        for (int i=0; i<N; i++) {
+            for (int j=0; j<M; j++) {
+                System.out.print(graph[i][j]);
+            }
+            System.out.println();
+        }
+        System.out.println();
     }
 }

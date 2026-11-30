@@ -3,84 +3,85 @@ import java.util.*;
 
 class Main {
 
-    static int M;
     static int N;
+    static int M;
     static int[][] graph;
-    static boolean[][] visited;
-    static int count = 0;
+    static int[] row = {-1, 1, 0, 0};
+    static int[] col = {0, 0, -1, 1};
+    static int time = Integer.MIN_VALUE;
 
-    static int[] dc = {0, 0, -1, 1};
-    static int[] dr = {-1, 1, 0, 0};
 
     public static void main(String[] args) throws IOException {
+        // 행열 바뀌어서 주어짐;
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
+
         M = Integer.parseInt(st.nextToken());
         N = Integer.parseInt(st.nextToken());
-
+        
         graph = new int[N][M];
-        visited = new boolean[N][M];
 
+        List<int[]> startPoint = new ArrayList<>();
         for (int i=0; i<N; i++) {
             st = new StringTokenizer(br.readLine());
-
             for (int j=0; j<M; j++) {
                 graph[i][j] = Integer.parseInt(st.nextToken());
+                if (graph[i][j] == 1) {
+                    startPoint.add(new int[]{i, j, 0});
+                }
             }
-        }
-        bfs(findStart());
-        boolean hasZero = false;
+        }    
+        bfs(startPoint);
+
         for (int i=0; i<N; i++) {
             for (int j=0; j<M; j++) {
                 if (graph[i][j] == 0) {
-                    hasZero = true;
-                    break;
+                    System.out.println(-1);
+                    return;
                 }
             }
         }
-        if (hasZero) {
-            System.out.println("-1");
-        } else {
-            System.out.println(count);
-        }
-
+        System.out.println(time);
     }
 
-    public static void bfs(Queue<int[]> q) {
-        while (!q.isEmpty()) {
+    public static void bfs(List<int[]> startPoints) {
+        Queue<int[]> q = new ArrayDeque<>();
+        for (int[] s : startPoints) {
+            q.offer(s);
+        }
+
+        // 시간의 흐름을 기억해야 하는데 / sum 하나 넣지 뭐
+        while(!q.isEmpty()) {
             int[] current = q.poll();
 
+            time = Math.max(current[2], time);
+
+            // 동서남북만 
             for (int i=0; i<4; i++) {
-                int ndc = current[0] + dc[i];
-                int ndr = current[1] + dr[i];
-                int day = current[2];
+                int nrow = row[i] + current[0];
+                int ncol = col[i] + current[1];
 
-                if (ndc < 0 || ndc >= N || ndr < 0 || ndr >= M) {
+                if (nrow < 0 || nrow >= N || ncol < 0 || ncol >= M) {
                     continue;
                 }
 
-                if (graph[ndc][ndr] != 0 || visited[ndc][ndr]) {
+                if (graph[nrow][ncol] != 0) {
                     continue;
                 }
-
-                visited[ndc][ndr] = true;
-                graph[ndc][ndr] = 1;
-                q.offer(new int[]{ndc, ndr, day + 1});
-                count = Math.max(day + 1, count);
+                graph[nrow][ncol] = 1; 
+                //print();
+                q.offer(new int[]{nrow, ncol, current[2] + 1});
             }
         }
     }
 
-    public static Queue<int[]> findStart(){
-        Queue<int[]> q = new ArrayDeque<>();
+    public static void print() {
         for (int i=0; i<N; i++) {
             for (int j=0; j<M; j++) {
-                if (graph[i][j] == 1) {
-                    q.offer(new int[]{i, j, 0});
-                    visited[i][j] = true;
-                }
+                System.out.print(graph[i][j]);
             }
+            System.out.println();
         }
-        return q;
+        System.out.println();
     }
 }

@@ -3,47 +3,57 @@ import java.util.*;
 
 class Main {
 
-    static int N;
-    static int M;
-    static boolean[] visited = new boolean[1000001];
+    static int start;
+    static int end;
+    static int minValue = Integer.MAX_VALUE;
+    static boolean[] visited = new boolean[100001];
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
-        N = Integer.parseInt(st.nextToken());
-        M = Integer.parseInt(st.nextToken());
 
-        System.out.println(bfs(N));
+        start = Integer.parseInt(st.nextToken());
+        end = Integer.parseInt(st.nextToken());
+
+        bfs(start);
+        System.out.println(minValue);
+        // 코드 작성
     }
 
-    public static int bfs(int start) {
+    public static void bfs(int start) {
         Queue<int[]> q = new ArrayDeque<>();
         q.offer(new int[]{start, 0});
+        visited[start] = true;
 
         while(!q.isEmpty()) {
-            int[] currentInfos = q.poll();
-            int currentLocation = currentInfos[0];
-            int currentTime = currentInfos[1];
-
-            if (currentLocation == M) {
-                return currentTime;
+            int[] current = q.poll();
+            
+            // 판별 조건
+            if (current[0] == end) {
+                minValue = Math.min(current[1], minValue);
+                return;
             }
 
-            if (currentLocation + 1 >= 0 && !visited[currentLocation + 1]) {
-                q.offer(new int[]{currentLocation + 1, currentTime + 1});
-                visited[currentLocation + 1] = true;
-            }
-            if (currentLocation - 1 >= 0 && !visited[currentLocation - 1]) {
-                q.offer(new int[]{currentLocation - 1, currentTime + 1});
-                visited[currentLocation - 1] = true;
+
+            int v1 = current[0] + 1;
+            
+            if (v1 >= 0 && v1 <= 100000 && !visited[v1] && !visited[v1]) {
+                q.offer(new int[]{v1, current[1] + 1});
+                visited[v1] = true;
             }
 
-            if (currentLocation * 2 >= 0 && currentLocation * 2 <=100_000 && !visited[currentLocation * 2]) {
-                q.offer(new int[]{currentLocation * 2, currentTime + 1});
-                visited[currentLocation * 2] = true;
+            int v2 = current[0] - 1;
+            if (v2 >= 0 && v2 <= 100000 && !visited[v2]) {
+                q.offer(new int[]{v2, current[1] + 1});
+                visited[v2] = true;
+            }
+
+            int v3 = current[0] * 2;
+
+            if (v3 >= 0 && v3 <= 100000 && !visited[v3]) {
+                q.offer(new int[]{v3, current[1] + 1});
+                visited[v3] = true;
             }
         }
-
-        return -1;
     }
 }

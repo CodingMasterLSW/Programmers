@@ -2,10 +2,6 @@
 
 [문제 링크](https://school.programmers.co.kr/learn/courses/30/lessons/131123) 
 
-### 성능 요약
-
-메모리: undefined, 시간: 
-
 ### 구분
 
 코딩테스트 연습 > GROUP BY
@@ -16,7 +12,7 @@
 
 ### 제출 일자
 
-2026년 11월 25일 14:42:24
+2026년 12월 01일 09:20:05
 
 ### 문제 설명
 

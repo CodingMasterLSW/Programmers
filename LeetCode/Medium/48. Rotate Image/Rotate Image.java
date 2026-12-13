@@ -1,18 +1,29 @@
 class Solution {
     public void rotate(int[][] matrix) {
+        // 대각 뒤집기: 가로줄 -> 세로줄로 변경 (행, 열 변경)
+        // 이후 중앙선 기준으로 좌우 뒤집기
 
-        int[][] tmp = new int[matrix.length][matrix.length];
-        for (int i=0; i<matrix.length; i++) {
-            for (int j=0; j< matrix.length; j++) {
-                tmp[j][matrix.length-1-i] = matrix[i][j];
+        int n = matrix.length;
+        for (int i=0; i<n; i++) {
+            for (int j=i+1; j<n; j++) {
+                // tmp을 만들고, 덮어씌우고, 두 개를 교체
+                int tmp = matrix[i][j];
+                matrix[i][j] = matrix[j][i];
+                matrix[j][i] = tmp;
             }
         }
 
-        for (int i=0; i<matrix.length; i++) {
-            for (int j=0; j<matrix.length; j++) {
-                matrix[i][j] = tmp[i][j];
+        for (int i=0; i<n; i++) {
+            for (int j=0; j<n/2; j++) {
+                int tmp = matrix[i][j];
+                matrix[i][j] = matrix[i][n-1-j];
+                matrix[i][n-1-j] = tmp;
             }
+        }
+
+        for (int i=0; i<n; i++) {
+            System.out.println(Arrays.toString(matrix[i]));
         }
     }
-
 }
+

@@ -19,7 +19,6 @@ class Solution {
         ListNode current = head; // 2
         
         while(true) {
-            System.out.println("a");
             if (current.next == null) {
                 current.next = prev;
                 return current;

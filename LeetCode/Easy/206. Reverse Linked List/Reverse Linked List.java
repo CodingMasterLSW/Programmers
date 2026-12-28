@@ -10,34 +10,50 @@
  */
 class Solution {
     public ListNode reverseList(ListNode head) {
-        Stack<Integer> arr = new Stack<>();
-        
-        ListNode start = head;
-        if (start == null) {
+        // empty case
+        if (head == null) {
             return null;
         }
-       
-        while(true) {
-            arr.push(start.val); // 5 
-            if (start.next == null) { // null 
-                break;
-            }
-            start = start.next;
-        }
 
-        ListNode node = new ListNode();
-        int value = arr.pop(); // 5
-        node.val = value; // 5 
+        ListNode prev = null; // 1
+        ListNode current = head; // 2
         
-        ListNode current = node;
+        while(true) {
+            System.out.println("a");
+            if (current.next == null) {
+                current.next = prev;
+                return current;
+            }
 
-        while(!arr.isEmpty()) {
-            int next = arr.pop();
-            ListNode n = new ListNode(next);
-            current.next = n;
-            current = n;
+            ListNode nextLoop = current.next;  // 2
+            current.next = prev; // 1 -> null
+            prev = current; 
+            current = nextLoop; 
         }
-        return node;
     }
-
 }
+
+// null <- 1 
+
+// {1, 2, 3, 4, 5}
+
+// condition 1) if empty -> return null
+
+// start = 1
+
+// loop 1)
+// null <- 1 
+// loop 2)
+// 1 <- 2
+// loop 3)
+// 2 <- 3 
+// ...
+// more specific 
+
+
+// 1 -> 2 
+
+
+// node tmp = 2 (basically next)
+// node next = 1 (reserver next direction)
+// start tmp.next

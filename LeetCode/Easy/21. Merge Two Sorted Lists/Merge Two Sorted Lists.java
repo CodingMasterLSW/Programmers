@@ -10,34 +10,39 @@
  */
 class Solution {
     public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
-        List<ListNode> arr = new ArrayList<>();
-
-        ListNode current = list1;
-        while(current != null) {
-            arr.add(current);
-            current = current.next;
-        }
-
-        ListNode current2 = list2;
-        while(current2 != null) {
-            arr.add(current2);
-            current2 = current2.next;
-        }
-        Collections.sort(arr, (a, b) -> a.val - b.val); 
-
-        if (arr.isEmpty()) {
-            return null;
-        }
-
+        ListNode dummy = new ListNode();
         
-        ListNode head = arr.get(0);
-        ListNode n = head;
+        ListNode n = dummy; // list2의 1번 노드 
 
-        for (int i=1; i<arr.size(); i++) {
-            n.next = arr.get(i);
-            n = n.next;
+        // [2, 4] list1
+        // [3, 4] list2
+        while(list1 != null || list2 != null) {
+            
+            if (list1 == null) {
+                n.next = list2;
+                n = n.next;
+                list2 = list2.next; 
+                continue; 
+            } else if (list2 == null) {
+                n.next = list1;
+                n = n.next;
+                list1 = list1.next; 
+                continue;
+            }
+
+            int v1 = list1.val; // 1
+            int v2 = list2.val; // 3
+
+            if (v1 < v2) {
+                n.next = list1;
+                n = n.next;
+                list1 = list1.next;
+            } else {
+                n.next = list2; 
+                n = n.next;
+                list2 = list2.next;  
+            }
         }
-       
-        return head;
+        return dummy.next;
     }
 }

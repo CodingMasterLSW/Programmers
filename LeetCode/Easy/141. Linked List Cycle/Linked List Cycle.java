@@ -11,16 +11,20 @@
  */
 public class Solution {
     public boolean hasCycle(ListNode head) {
-        Set<ListNode> nodes = new HashSet<>();
-
         ListNode current = head;
-        while(current != null) {
-            if (nodes.contains(current)) {
+        ListNode current2 = head;
+
+        while(current2 != null && current2.next != null) {
+            current = current.next;
+            current2 = current2.next.next;
+
+            if (current == current2) {
                 return true;
             }
-            nodes.add(current);
-            current = current.next;
         }
         return false;
     }
 }
+
+// Time Complexity = O(N)
+// Space Complexity = O(N)
